@@ -22,9 +22,22 @@ class User(Base):
     totp_enabled = Column(Boolean, default=False)
     created_at = Column(DateTime, default=utcnow)
 
+    # ✅ CASCADE DELETE — data yote ya user itafutwa pamoja naye
     sales = relationship("Sale", back_populates="user", cascade="all, delete-orphan")
     agent_data = relationship("AgentData", back_populates="staff", cascade="all, delete-orphan")
     capital = relationship("AgentCapital", back_populates="staff", cascade="all, delete-orphan")
+    
+    # ✅ Notes: alizopokea na alizoandika
+    notes_received = relationship(
+        "AgentNote",
+        foreign_keys="AgentNote.staff_id",
+        cascade="all, delete-orphan",
+    )
+    notes_written = relationship(
+        "AgentNote",
+        foreign_keys="AgentNote.created_by",
+        cascade="all, delete-orphan",
+    )
 
 
 class Sale(Base):
@@ -95,7 +108,6 @@ class AuditLog(Base):
     created_at = Column(DateTime, default=utcnow, index=True)
 
 
-# ✅ MPYA: Quick Notes kwa Agent
 class AgentNote(Base):
     __tablename__ = "agent_notes"
 

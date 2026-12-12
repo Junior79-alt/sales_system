@@ -665,16 +665,38 @@
             } catch (e) { showToast('❌ ' + e.message, 'error'); }
         }
 
+        // ✅ DELETE USER — inaangalia content-type kabla ya res.json()
         async function deleteUser(userId, userName) {
-            const ok = await showConfirm(`KUFUTA user "${userName}" kabisa?`, 'Data yote ya user huyu itafutwa. Haiwezi kurekebishwa!', 'Futa', 'Ghairi', true);
+            const ok = await showConfirm(
+                `KUFUTA user "${userName}" kabisa?`,
+                'Data yote ya user huyu itafutwa. Haiwezi kurekebishwa!',
+                'Futa',
+                'Ghairi',
+                true
+            );
             if (!ok) return;
             try {
                 const res = await apiFetch(`/users/${userId}`, { method: 'DELETE' });
                 if (!res) return;
+
+                // ✅ Angalia kama response ni JSON
+                const contentType = res.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await res.text();
+                    showToast('❌ Server error: ' + text.substring(0, 100), 'error');
+                    return;
+                }
+
                 const data = await res.json();
-                if (res.ok) { showToast(`✅ User "${userName}" amefutwa`, 'success'); loadUsers(); }
-                else { showToast('❌ ' + (data.detail || 'Failed'), 'error'); }
-            } catch (e) { showToast('❌ ' + e.message, 'error'); }
+                if (res.ok) {
+                    showToast(`✅ User "${userName}" amefutwa`, 'success');
+                    loadUsers();
+                } else {
+                    showToast('❌ ' + (data.detail || 'Failed'), 'error');
+                }
+            } catch (e) {
+                showToast('❌ Error: ' + e.message, 'error');
+            }
         }
 
         // =========================================================
