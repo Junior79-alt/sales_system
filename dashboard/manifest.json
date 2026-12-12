@@ -1,0 +1,96 @@
+{
+    "name": "Sales System",
+    "short_name": "Sales",
+    "description": "Mfumo wa Usimamizi wa Mauzo - Agent & Shop Staff",
+    "start_url": "/dashboard/login.html",
+    "scope": "/dashboard/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#1a237e",
+    "theme_color": "#1a237e",
+    "lang": "sw",
+    "dir": "ltr",
+    "categories": ["business", "finance", "productivity"],
+    "icons": [
+        {
+            "src": "icon-72.png",
+            "sizes": "72x72",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icon-96.png",
+            "sizes": "96x96",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icon-128.png",
+            "sizes": "128x128",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icon-144.png",
+            "sizes": "144x144",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icon-152.png",
+            "sizes": "152x152",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "icon-384.png",
+            "sizes": "384x384",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ],
+    "screenshots": [
+        {
+            "src": "screenshot-1.png",
+            "sizes": "1080x1920",
+            "type": "image/png",
+            "form_factor": "narrow",
+            "label": "Login Page"
+        },
+        {
+            "src": "screenshot-2.png",
+            "sizes": "1080x1920",
+            "type": "image/png",
+            "form_factor": "narrow",
+            "label": "Admin Dashboard"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Login",
+            "short_name": "Login",
+            "description": "Ingia kwenye mfumo",
+            "url": "/dashboard/login.html",
+            "icons": [{ "src": "icon-96.png", "sizes": "96x96" }]
+        },
+        {
+            "name": "Admin Dashboard",
+            "short_name": "Admin",
+            "description": "Admin Dashboard",
+            "url": "/dashboard/index.html",
+            "icons": [{ "src": "icon-96.png", "sizes": "96x96" }]
+        }
+    ]
+}

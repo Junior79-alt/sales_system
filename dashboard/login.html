@@ -7,6 +7,11 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1a237e">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Sales System">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Sales System">
     <style>
         * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
         html,body {
@@ -137,6 +142,27 @@
         #twoFA { display:none; }
         #totpCode { text-align:center; font-size:24px; letter-spacing:8px; padding:16px; }
 
+        /* PASSWORD STRENGTH */
+        .password-strength {
+            margin-top: 8px;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+            border-radius: 3px;
+        }
+        .password-strength-text {
+            font-size: 12px;
+            margin-top: 4px;
+            text-align: right;
+            color: rgba(255,255,255,0.5);
+        }
+
         /* RESET PASSWORD MODAL */
         .modal-overlay {
             display:none; position:fixed; top:0; left:0; width:100%; height:100%;
@@ -196,6 +222,17 @@
         .modal-btn.ok { background:#2e7d32; color:white; }
         .modal-btn.ok:hover { background:#1b5e20; }
         .modal-btn.ok:disabled { opacity:0.6; cursor:not-allowed; }
+
+        /* PWA INSTALL BUTTON */
+        #pwaInstallBtn {
+            display:none; position:fixed; bottom:20px; right:20px;
+            background:linear-gradient(135deg,#2e7d32,#1b5e20);
+            color:white; padding:14px 20px; border-radius:50px;
+            cursor:pointer; box-shadow:0 4px 20px rgba(0,0,0,0.3);
+            z-index:9999; align-items:center; gap:10px;
+            font-weight:600; font-size:14px;
+        }
+        #pwaInstallBtn:hover { transform:translateY(-2px); }
     </style>
 </head>
 <body>
@@ -204,13 +241,20 @@
     <div class="circle circle-3"></div>
 
     <div class="glass-card">
-        <h1>SALES SYSTEM</h1>
-        <p class="subtitle">KARIBU</p>
+        <div class="logo"><span>📊</span></div>
+        <h1>Sales System</h1>
+        <p class="subtitle">Ingia kwenye akaunti yako</p>
 
         <!-- LOGIN FORM -->
         <div id="loginForm">
             <input type="email" id="email" placeholder="Email" autocomplete="username">
             <input type="password" id="password" placeholder="Password" autocomplete="current-password">
+            <div id="passwordStrength" style="display:none;">
+                <div class="password-strength">
+                    <div class="password-strength-bar" id="strengthBar"></div>
+                </div>
+                <div class="password-strength-text" id="strengthText"></div>
+            </div>
             <div class="forgot-link">
                 <a href="#" onclick="forgot(); return false;">Umesahau password?</a>
             </div>
@@ -232,7 +276,13 @@
         </div>
     </div>
 
-    <!-- ===== RESET PASSWORD MODAL ===== -->
+    <!-- PWA Install Button -->
+    <div id="pwaInstallBtn" onclick="installPWA()">
+        <span style="font-size:20px;">📱</span>
+        <span>Install App</span>
+    </div>
+
+    <!-- RESET PASSWORD MODAL -->
     <div class="modal-overlay" id="resetModal">
         <div class="modal-box">
             <div class="modal-header">
@@ -246,7 +296,7 @@
                 <label>Password ya Kianzio</label>
                 <input type="text" id="resetOldPassword" placeholder="Password uliyopokea kwa email" autocomplete="off">
                 <label>Password Mpya</label>
-                <input type="password" id="resetNewPassword" placeholder="Password mpya (min 8 chars, A-Z, a-z, 0-9)" autocomplete="new-password">
+                <input type="password" id="resetNewPassword" placeholder="Password mpya (min 8 chars, A-Z, a-z, 0-9, !@#)" autocomplete="new-password">
                 <label>Rudia Password Mpya</label>
                 <input type="password" id="resetConfirmPassword" placeholder="Rudia password mpya" autocomplete="new-password">
                 <div id="resetMsg" class="msg" style="text-align:center;"></div>
@@ -258,6 +308,7 @@
         </div>
     </div>
 
+    <script src="pwa.js"></script>
     <script>
         const API_URL = window.location.origin;
         let pendingUserId = null;
@@ -267,6 +318,37 @@
             el.textContent = text;
             el.className = 'msg ' + type;
         }
+
+        // =========================================================
+        // PASSWORD STRENGTH
+        // =========================================================
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            if (password.length >= 8) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/\d/.test(password)) strength++;
+            if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) strength++;
+
+            const bar = document.getElementById('strengthBar');
+            const text = document.getElementById('strengthText');
+            const container = document.getElementById('passwordStrength');
+            if (!bar) return;
+            container.style.display = 'block';
+
+            const colors = ['#d32f2f', '#ff9800', '#ffc107', '#8bc34a', '#4caf50'];
+            const labels = ['Dhaifu Sana', 'Dhaifu', 'Wastani', 'Nzuri', 'Imara Sana'];
+            const widths = ['20%', '40%', '60%', '80%', '100%'];
+
+            bar.style.width = widths[strength - 1] || '0%';
+            bar.style.background = colors[strength - 1] || '#e0e0e0';
+            text.textContent = labels[strength - 1] || '';
+            text.style.color = colors[strength - 1] || 'rgba(255,255,255,0.5)';
+        }
+
+        document.getElementById('password').addEventListener('input', (e) => {
+            checkPasswordStrength(e.target.value);
+        });
 
         // =========================================================
         // LOGIN
@@ -298,7 +380,6 @@
                     return;
                 }
 
-                // 2FA
                 if (data.requires_2fa) {
                     pendingUserId = data.user_id;
                     document.getElementById('loginForm').style.display = 'none';
@@ -329,7 +410,7 @@
         }
 
         // =========================================================
-        // FORGOT PASSWORD → Tuma password ya kianzio kwa email
+        // FORGOT PASSWORD
         // =========================================================
         async function forgot() {
             const email = document.getElementById('email').value.trim();
@@ -343,7 +424,6 @@
                 const data = await res.json();
                 if (res.ok) {
                     showMsg('✅ ' + data.message, 'success');
-                    // ✅ Fungua modal ya kubadilisha password
                     openResetModal(email);
                 } else {
                     showMsg('❌ ' + (data.detail || 'Failed'), 'error');
@@ -379,30 +459,13 @@
             const confirmPassword = document.getElementById('resetConfirmPassword').value;
             const btn = document.getElementById('resetSubmitBtn');
 
-            if (!oldPassword) {
-                showMsg('❌ Ingiza password ya kianzio!', 'error', 'resetMsg');
-                return;
-            }
-            if (newPassword.length < 8) {
-                showMsg('❌ Password mpya iwe angalau herufi 8!', 'error', 'resetMsg');
-                return;
-            }
-            if (!/[A-Z]/.test(newPassword)) {
-                showMsg('❌ Password mpya iwe na herufi kubwa (A-Z)!', 'error', 'resetMsg');
-                return;
-            }
-            if (!/[a-z]/.test(newPassword)) {
-                showMsg('❌ Password mpya iwe na herufi ndogo (a-z)!', 'error', 'resetMsg');
-                return;
-            }
-            if (!/\d/.test(newPassword)) {
-                showMsg('❌ Password mpya iwe na nambari (0-9)!', 'error', 'resetMsg');
-                return;
-            }
-            if (newPassword !== confirmPassword) {
-                showMsg('❌ Password mpya hazifanani!', 'error', 'resetMsg');
-                return;
-            }
+            if (!oldPassword) { showMsg('❌ Ingiza password ya kianzio!', 'error', 'resetMsg'); return; }
+            if (newPassword.length < 8) { showMsg('❌ Password mpya iwe angalau herufi 8!', 'error', 'resetMsg'); return; }
+            if (!/[A-Z]/.test(newPassword)) { showMsg('❌ Password mpya iwe na herufi kubwa (A-Z)!', 'error', 'resetMsg'); return; }
+            if (!/[a-z]/.test(newPassword)) { showMsg('❌ Password mpya iwe na herufi ndogo (a-z)!', 'error', 'resetMsg'); return; }
+            if (!/\d/.test(newPassword)) { showMsg('❌ Password mpya iwe na nambari (0-9)!', 'error', 'resetMsg'); return; }
+            if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(newPassword)) { showMsg('❌ Password mpya iwe na character maalum (!@#$)!', 'error', 'resetMsg'); return; }
+            if (newPassword !== confirmPassword) { showMsg('❌ Password mpya hazifanani!', 'error', 'resetMsg'); return; }
 
             btn.disabled = true;
             btn.textContent = 'Inabadilisha...';
@@ -420,10 +483,8 @@
 
                 if (res.ok) {
                     showMsg('✅ ' + data.message, 'success', 'resetMsg');
-                    // ✅ Jaza email + password mpya kwenye login form
                     document.getElementById('email').value = email;
                     document.getElementById('password').value = newPassword;
-                    // Funga modal baada ya sekunde 2
                     setTimeout(() => {
                         closeResetModal();
                         showMsg('✅ Sasa unaweza kuingia na password mpya!', 'success');
@@ -453,33 +514,19 @@
         }
 
         // =========================================================
-        // ENTER KEY SUPPORT
+        // ENTER KEY
         // =========================================================
-        document.getElementById('password').addEventListener('keydown', e => {
-            if (e.key === 'Enter') login();
-        });
-        document.getElementById('totpCode').addEventListener('keydown', e => {
-            if (e.key === 'Enter') verify2FA();
-        });
-        document.getElementById('resetConfirmPassword').addEventListener('keydown', e => {
-            if (e.key === 'Enter') submitResetPassword();
-        });
+        document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+        document.getElementById('totpCode').addEventListener('keydown', e => { if (e.key === 'Enter') verify2FA(); });
+        document.getElementById('resetConfirmPassword').addEventListener('keydown', e => { if (e.key === 'Enter') submitResetPassword(); });
 
         // Close modal on overlay click
         document.getElementById('resetModal').addEventListener('click', (e) => {
             if (e.target.id === 'resetModal') closeResetModal();
         });
-        // Close modal on Escape
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && document.getElementById('resetModal').classList.contains('active')) {
-                closeResetModal();
-            }
+            if (e.key === 'Escape' && document.getElementById('resetModal').classList.contains('active')) closeResetModal();
         });
-
-        // PWA
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/dashboard/service-worker.js').catch(() => {});
-        }
     </script>
 </body>
 </html>

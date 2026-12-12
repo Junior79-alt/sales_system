@@ -4,13 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agent Dashboard</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a237e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="stylesheet" href="shared.css">
     <style>
         * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
         body { background:var(--bg-color); padding:15px; color:var(--text-color); }
         .container { max-width:1200px; margin:0 auto; }
 
-        /* ===== HEADER ===== */
         header {
             background:linear-gradient(135deg,#e65100,#bf360c);
             color:white; padding:15px 20px; border-radius:12px;
@@ -22,7 +24,6 @@
         .logout-btn:hover { background:#b71c1c; }
         .user-info { color:white; margin-right:15px; font-weight:500; }
 
-        /* ===== CAPITAL FORM ===== */
         .capital-form {
             background:linear-gradient(135deg,#fff3e0,#ffe0b2);
             padding:20px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.1);
@@ -43,14 +44,12 @@
         .capital-form button:hover { background:#bf360c; }
         .capital-form button:disabled { opacity:0.6; cursor:not-allowed; }
 
-        /* ===== CAPITAL INFO ===== */
         .capital-info {
             background:#fff3e0; padding:10px 15px; border-radius:8px;
             margin-bottom:15px; border:1px solid #ffcc80;
             font-size:13px; color:#555; text-align:center;
         }
 
-        /* ===== CARD ===== */
         .card {
             background:var(--card-bg); border-radius:12px;
             box-shadow:0 2px 8px rgba(0,0,0,0.1);
@@ -86,16 +85,12 @@
         .form-group { display:flex; flex-direction:column; }
         .form-group.full-width { grid-column:1 / -1; }
         .form-group label { font-size:13px; font-weight:600; color:#555; margin-bottom:4px; }
-        .form-group label .icon { margin-right:5px; }
         .form-group input {
             padding:10px 14px; border:1px solid #ddd;
             border-radius:8px; font-size:15px; width:100%;
             transition:border-color 0.3s;
         }
-        .form-group input:focus {
-            border-color:#2e7d32; outline:none;
-            box-shadow:0 0 0 3px rgba(46,125,50,0.1);
-        }
+        .form-group input:focus { border-color:#2e7d32; outline:none; box-shadow:0 0 0 3px rgba(46,125,50,0.1); }
 
         .section-title {
             background:#f5f5f5; padding:8px 12px; border-radius:6px;
@@ -111,14 +106,12 @@
         .btn-submit:active { transform:scale(0.98); }
         .btn-submit:disabled { opacity:0.6; cursor:not-allowed; }
 
-        /* ===== TABLE ===== */
         table { width:100%; border-collapse:collapse; font-size:12px; min-width:700px; }
         th { background:#1a237e; color:white; padding:8px 10px; text-align:left; font-size:11px; white-space:nowrap; }
         td { padding:6px 10px; border-bottom:1px solid var(--border-color); font-size:12px; color:var(--text-color); }
         tr:hover { background:rgba(26,35,126,0.05); }
         .no-data { text-align:center; padding:30px; color:#999; font-size:14px; }
 
-        /* ===== NOTES ===== */
         .note-item {
             background:#f3e5f5; padding:12px 16px; border-radius:8px;
             margin-bottom:10px; border-left:4px solid #9c27b0;
@@ -126,7 +119,6 @@
         .note-item p { margin:0 0 6px 0; color:var(--text-color); font-size:14px; }
         .note-item small { color:#888; font-size:11px; }
 
-        /* ===== RESPONSIVE ===== */
         @media (max-width:768px) {
             .form-grid { grid-template-columns:1fr; }
             .form-group.full-width { grid-column:1; }
@@ -160,7 +152,6 @@
             </div>
         </header>
 
-        <!-- CAPITAL FORM -->
         <div id="capitalSection" class="capital-form" style="display:none;">
             <h2>💰 Weka Mtaji (Capital)</h2>
             <p>Weka mtaji wako wa awali. Hii itakuwa <strong>Mtaji wa Mwanzo</strong> na haitabadilika.</p>
@@ -170,14 +161,12 @@
             </div>
         </div>
 
-        <!-- CAPITAL INFO -->
         <div id="capitalInfo" class="capital-info" style="display:none;">
             💰 <strong>Mtaji Mwanzo:</strong> <span id="displayInitialCapital">0</span> TSh &nbsp;|&nbsp;
             📊 <strong>Mtaji Sasa:</strong> <span id="displayCurrentCapital">0</span> TSh &nbsp;|&nbsp;
             📈 <strong>Jumla Faida:</strong> <span id="displayProfit" style="color:#2e7d32; font-weight:bold;">0</span> TSh
         </div>
 
-        <!-- ===== NOTES FROM ADMIN (#8) ===== -->
         <div id="notesSection" class="card" style="display:none;">
             <div class="card-header notes" onclick="toggleCard('notes')">
                 <h3><span>📝</span> Notes kutoka Admin</h3>
@@ -188,60 +177,32 @@
             </div>
         </div>
 
-        <!-- FLOAT CARD -->
         <div class="card">
             <div class="card-header float" onclick="toggleCard('float')">
                 <h3><span>📱</span> Weka Float na Lipa za Mitandao</h3>
                 <span class="toggle-icon" id="floatIcon">▼</span>
             </div>
             <div class="card-body" id="floatBody">
-                <!-- FLOAT -->
                 <div style="background:#f5f5f5; padding:12px; border-radius:8px; margin-bottom:15px;">
                     <div class="section-title">FLOAT</div>
                     <div class="form-grid">
-                        <div class="form-group">
-                            <label>Halotel Float</label>
-                            <input type="number" id="floatHalotel" placeholder="Float ya Halotel" min="0">
-                        </div>
-                        <div class="form-group">
-                            <label>Vodacom Float</label>
-                            <input type="number" id="floatVoda" placeholder="Float ya Voda" min="0">
-                        </div>
-                        <div class="form-group">
-                            <label>Airtel Float</label>
-                            <input type="number" id="floatAirtel" placeholder="Float ya Airtel" min="0">
-                        </div>
-                        <div class="form-group">
-                            <label>Tigo Float</label>
-                            <input type="number" id="floatTigo" placeholder="Float ya Tigo" min="0">
-                        </div>
+                        <div class="form-group"><label>Halotel Float</label><input type="number" id="floatHalotel" placeholder="Float ya Halotel" min="0"></div>
+                        <div class="form-group"><label>Vodacom Float</label><input type="number" id="floatVoda" placeholder="Float ya Voda" min="0"></div>
+                        <div class="form-group"><label>Airtel Float</label><input type="number" id="floatAirtel" placeholder="Float ya Airtel" min="0"></div>
+                        <div class="form-group"><label>Tigo Float</label><input type="number" id="floatTigo" placeholder="Float ya Tigo" min="0"></div>
                     </div>
                 </div>
 
-                <!-- LIPA -->
                 <div style="background:#f5f5f5; padding:12px; border-radius:8px; margin-bottom:15px;">
                     <div class="section-title">LIPA</div>
                     <div class="form-grid">
-                        <div class="form-group">
-                            <label>Halotel Lipa</label>
-                            <input type="number" id="lipaHalotel" placeholder="Lipa ya Halotel" min="0">
-                        </div>
-                        <div class="form-group">
-                            <label>Vodacom Lipa</label>
-                            <input type="number" id="lipaVoda" placeholder="Lipa ya Voda" min="0">
-                        </div>
-                        <div class="form-group">
-                            <label>Airtel Lipa</label>
-                            <input type="number" id="lipaAirtel" placeholder="Lipa ya Airtel" min="0">
-                        </div>
-                        <div class="form-group">
-                            <label>Tigo Lipa</label>
-                            <input type="number" id="lipaTigo" placeholder="Lipa ya Tigo" min="0">
-                        </div>
+                        <div class="form-group"><label>Halotel Lipa</label><input type="number" id="lipaHalotel" placeholder="Lipa ya Halotel" min="0"></div>
+                        <div class="form-group"><label>Vodacom Lipa</label><input type="number" id="lipaVoda" placeholder="Lipa ya Voda" min="0"></div>
+                        <div class="form-group"><label>Airtel Lipa</label><input type="number" id="lipaAirtel" placeholder="Lipa ya Airtel" min="0"></div>
+                        <div class="form-group"><label>Tigo Lipa</label><input type="number" id="lipaTigo" placeholder="Lipa ya Tigo" min="0"></div>
                     </div>
                 </div>
 
-                <!-- CASH -->
                 <div class="form-group full-width">
                     <label>💰 Cash</label>
                     <input type="number" id="cash" placeholder="Ingiza cash" min="0">
@@ -251,7 +212,6 @@
             </div>
         </div>
 
-        <!-- HISTORY CARD -->
         <div class="card">
             <div class="card-header history" onclick="toggleCard('history')">
                 <h3><span>📋</span> Historia Yangu</h3>
@@ -264,16 +224,12 @@
     </div>
 
     <script src="shared.js"></script>
+    <script src="pwa.js"></script>
     <script>
         const API_URL = window.location.origin;
         const token = localStorage.getItem('token');
-
         if (!token) window.location.href = 'login.html';
 
-        // ============ HELPERS ============
-        // escapeHtml, fmt, showToast, apiFetch, toggleTheme, logout zipo kwenye shared.js
-
-        // ============ TOGGLE CARDS ============
         function toggleCard(which) {
             if (which === 'float') {
                 document.getElementById('floatBody').classList.toggle('open');
@@ -287,24 +243,16 @@
             }
         }
 
-        // ============ SET CAPITAL ============
         async function setCapital() {
             const amount = parseFloat(document.getElementById('capitalAmount').value);
             const btn = document.getElementById('capitalBtn');
-
-            if (!amount || amount <= 0) {
-                showToast('❌ Tafadhali ingiza kiasi sahihi cha mtaji!', 'error');
-                return;
-            }
-
+            if (!amount || amount <= 0) { showToast('❌ Ingiza kiasi sahihi cha mtaji!', 'error'); return; }
             btn.disabled = true;
             showToast('⏳ Inaweka mtaji...', 'info');
-
             try {
                 const res = await apiFetch(`/agent/set_capital?capital_amount=${amount}`, { method: 'POST' });
                 if (!res) return;
                 const data = await res.json();
-
                 if (res.ok) {
                     showToast('✅ ' + data.message, 'success');
                     document.getElementById('capitalAmount').value = '';
@@ -312,14 +260,10 @@
                 } else {
                     showToast('❌ ' + (data.detail || 'Failed'), 'error');
                 }
-            } catch (e) {
-                showToast('❌ Error: ' + e.message, 'error');
-            } finally {
-                btn.disabled = false;
-            }
+            } catch (e) { showToast('❌ Error: ' + e.message, 'error'); }
+            finally { btn.disabled = false; }
         }
 
-        // ============ SUBMIT DATA ============
         async function submitData() {
             const vals = {
                 cash: parseFloat(document.getElementById('cash').value) || 0,
@@ -332,28 +276,19 @@
                 lipa_airtel: parseFloat(document.getElementById('lipaAirtel').value) || 0,
                 lipa_tigo: parseFloat(document.getElementById('lipaTigo').value) || 0,
             };
-
             const hasAny = Object.values(vals).some(v => v > 0);
             const btn = document.getElementById('submitBtn');
-
-            if (!hasAny) {
-                showToast('❌ Tafadhali jaza angalau sehemu moja!', 'error');
-                return;
-            }
-
+            if (!hasAny) { showToast('❌ Jaza angalau sehemu moja!', 'error'); return; }
             btn.disabled = true;
             showToast('⏳ Inahifadhi...', 'info');
-
             try {
                 const params = new URLSearchParams(vals).toString();
                 const res = await apiFetch(`/agent/add?${params}`, { method: 'POST' });
                 if (!res) return;
                 const data = await res.json();
-
                 if (res.ok) {
                     showToast('✅ ' + data.message, 'success');
-                    ['cash','floatHalotel','floatVoda','floatAirtel','floatTigo',
-                     'lipaHalotel','lipaVoda','lipaAirtel','lipaTigo'].forEach(id => {
+                    ['cash','floatHalotel','floatVoda','floatAirtel','floatTigo','lipaHalotel','lipaVoda','lipaAirtel','lipaTigo'].forEach(id => {
                         document.getElementById(id).value = '';
                     });
                     document.getElementById('floatBody').classList.remove('open');
@@ -362,14 +297,10 @@
                 } else {
                     showToast('❌ ' + (data.detail || 'Failed'), 'error');
                 }
-            } catch (e) {
-                showToast('❌ Error: ' + e.message, 'error');
-            } finally {
-                btn.disabled = false;
-            }
+            } catch (e) { showToast('❌ Error: ' + e.message, 'error'); }
+            finally { btn.disabled = false; }
         }
 
-        // ============ LOAD MY DATA ============
         async function loadMyData() {
             try {
                 const res = await apiFetch('/agent/my_data');
@@ -395,27 +326,20 @@
 
                 document.getElementById('staffName').textContent = data.staff_name || 'Agent';
 
-                // History
                 const container = document.getElementById('historyList');
                 if (!data.history || data.history.length === 0) {
                     container.innerHTML = '<p class="no-data">Hakuna historia bado</p>';
                 } else {
-                    let html = `<table>
-                        <thead>
-                            <tr>
-                                <th>#</th><th>Tarehe</th><th>Cash</th>
-                                <th>Hal F</th><th>Voda F</th><th>Airtel F</th><th>Tigo F</th><th>Jumla F</th>
-                                <th>Hal L</th><th>Voda L</th><th>Airtel L</th><th>Tigo L</th><th>Jumla L</th>
-                                <th>Jumla</th><th>Faida</th>
-                            </tr>
-                        </thead>
-                        <tbody>`;
-
+                    let html = `<table><thead><tr>
+                        <th>#</th><th>Tarehe</th><th>Cash</th>
+                        <th>Hal F</th><th>Voda F</th><th>Airtel F</th><th>Tigo F</th><th>Jumla F</th>
+                        <th>Hal L</th><th>Voda L</th><th>Airtel L</th><th>Tigo L</th><th>Jumla L</th>
+                        <th>Jumla</th><th>Faida</th>
+                    </tr></thead><tbody>`;
                     data.history.forEach((item, i) => {
                         const totalFloat = (item.float_halotel || 0) + (item.float_voda || 0) + (item.float_airtel || 0) + (item.float_tigo || 0);
                         const totalLipa = (item.lipa_halotel || 0) + (item.lipa_voda || 0) + (item.lipa_airtel || 0) + (item.lipa_tigo || 0);
                         const profitColor = (item.daily_profit || 0) >= 0 ? '#2e7d32' : '#d32f2f';
-
                         html += `<tr>
                             <td>${i + 1}</td>
                             <td>${escapeHtml(item.date)}</td>
@@ -438,16 +362,13 @@
                     container.innerHTML = html;
                 }
 
-                // ✅ Load notes
                 loadMyNotes();
-
             } catch (e) {
                 console.error(e);
                 document.getElementById('historyList').innerHTML = '<p class="no-data" style="color:red;">❌ Error loading data</p>';
             }
         }
 
-        // ============ LOAD MY NOTES (#8) ============
         async function loadMyNotes() {
             try {
                 const userId = localStorage.getItem('userId');
@@ -455,32 +376,18 @@
                 const res = await apiFetch('/agent/notes/' + userId);
                 if (!res || !res.ok) return;
                 const notes = await res.json();
-
                 const section = document.getElementById('notesSection');
                 const container = document.getElementById('notesList');
-
-                if (!notes || notes.length === 0) {
-                    section.style.display = 'none';
-                    return;
-                }
-
+                if (!notes || notes.length === 0) { section.style.display = 'none'; return; }
                 section.style.display = 'block';
                 let html = '';
                 notes.forEach(n => {
-                    html += `
-                        <div class="note-item">
-                            <p>${escapeHtml(n.note)}</p>
-                            <small>👤 ${escapeHtml(n.author)} • ${escapeHtml(n.created_at)}</small>
-                        </div>
-                    `;
+                    html += `<div class="note-item"><p>${escapeHtml(n.note)}</p><small>👤 ${escapeHtml(n.author)} • ${escapeHtml(n.created_at)}</small></div>`;
                 });
                 container.innerHTML = html;
-            } catch (e) {
-                console.error('Load notes error:', e);
-            }
+            } catch (e) { console.error(e); }
         }
 
-        // ============ INIT ============
         async function init() {
             try {
                 const res = await apiFetch('/users/me');
@@ -493,13 +400,11 @@
                 }
                 loadMyData();
             } catch (e) {
-                console.error('Init error:', e);
                 window.location.href = 'login.html';
             }
         }
 
         init();
-
         const refreshInterval = setInterval(loadMyData, 30000);
         window.addEventListener('beforeunload', () => clearInterval(refreshInterval));
     </script>
