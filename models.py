@@ -26,16 +26,18 @@ class User(Base):
     sales = relationship("Sale", back_populates="user", cascade="all, delete-orphan")
     agent_data = relationship("AgentData", back_populates="staff", cascade="all, delete-orphan")
     capital = relationship("AgentCapital", back_populates="staff", cascade="all, delete-orphan")
-    
-    # ✅ Notes: alizopokea na alizoandika
+
+    # ✅ Notes: alizopokea na alizoandika — na back_populates
     notes_received = relationship(
         "AgentNote",
         foreign_keys="AgentNote.staff_id",
+        back_populates="staff",
         cascade="all, delete-orphan",
     )
     notes_written = relationship(
         "AgentNote",
         foreign_keys="AgentNote.created_by",
+        back_populates="author",
         cascade="all, delete-orphan",
     )
 
@@ -117,5 +119,6 @@ class AgentNote(Base):
     created_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     created_at = Column(DateTime, default=utcnow, index=True)
 
-    staff = relationship("User", foreign_keys=[staff_id])
-    author = relationship("User", foreign_keys=[created_by])
+    # ✅ back_populates — inaunganisha na User.notes_received / User.notes_written
+    staff = relationship("User", foreign_keys=[staff_id], back_populates="notes_received")
+    author = relationship("User", foreign_keys=[created_by], back_populates="notes_written")
