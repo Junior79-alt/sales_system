@@ -4,46 +4,123 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard</title>
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="manifest.json?v=3">
     <meta name="theme-color" content="#1a237e">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="stylesheet" href="shared.css">
+    <link rel="stylesheet" href="shared.css?v=3">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
         body { background:var(--bg-color); display:flex; min-height:100vh; color:var(--text-color); }
 
+        /* ===== SIDEBAR ===== */
         .sidebar {
             width:270px; background:linear-gradient(180deg,#0f1a3a,#1a2a5e);
             color:white; height:100vh; position:fixed; top:0; left:0;
             overflow-y:auto; transition:transform 0.3s ease; z-index:1000;
             padding-top:20px; transform:translateX(-100%);
+            display:flex; flex-direction:column;
         }
         .sidebar.open { transform:translateX(0); }
         .sidebar-brand { display:flex; align-items:center; padding:0 20px 20px 20px; border-bottom:1px solid rgba(255,255,255,0.08); margin-bottom:20px; }
         .sidebar-brand h2 { font-size:20px; margin-left:10px; }
-        .sidebar-nav { list-style:none; padding:0 10px; }
+        .sidebar-nav { list-style:none; padding:0 10px; flex:1; }
         .sidebar-nav li { margin-bottom:3px; }
         .sidebar-nav li a { display:flex; align-items:center; padding:12px 16px; color:rgba(255,255,255,0.6); text-decoration:none; border-radius:8px; transition:all 0.3s; font-size:14px; gap:12px; cursor:pointer; }
         .sidebar-nav li a:hover { background:rgba(255,255,255,0.08); color:white; }
         .sidebar-nav li a.active { background:rgba(255,255,255,0.12); color:white; }
         .sidebar-nav li a .icon { font-size:18px; width:28px; text-align:center; }
-        .sidebar-nav .logout-link { margin-top:20px; border-top:1px solid rgba(255,255,255,0.08); padding-top:15px; }
-        .sidebar-nav .logout-link a { color:#ff8a80; }
-        .sidebar-nav .logout-link a:hover { background:#d32f2f; color:white; }
 
-        .hamburger { display:block; background:white; border:none; color:#0f1a3a; font-size:26px; cursor:pointer; padding:10px; position:fixed; top:15px; left:15px; z-index:1100; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
-        .hamburger:hover { background:#f0f2f5; }
+        /* ===== SIDEBAR BOTTOM (Admin + Theme + Logout) ===== */
+        .sidebar-bottom {
+            padding:15px 10px;
+            border-top:1px solid rgba(255,255,255,0.08);
+            margin-top:auto;
+        }
+        .sidebar-admin {
+            display:flex; align-items:center; gap:10px;
+            padding:10px 12px; background:rgba(255,255,255,0.05);
+            border-radius:10px; margin-bottom:10px;
+        }
+        .sidebar-admin .avatar {
+            width:36px; height:36px; border-radius:50%;
+            background:linear-gradient(135deg,#4a6cf7,#3b5bdb);
+            display:flex; align-items:center; justify-content:center;
+            font-weight:700; font-size:16px; color:white;
+            flex-shrink:0;
+        }
+        .sidebar-admin .info {
+            flex:1; min-width:0;
+        }
+        .sidebar-admin .info .name {
+            font-size:13px; font-weight:600; color:white;
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+        }
+        .sidebar-admin .info .email {
+            font-size:11px; color:rgba(255,255,255,0.5);
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+        }
+        .sidebar-actions {
+            display:flex; gap:8px;
+        }
+        .sidebar-actions button {
+            flex:1; padding:10px; border:none; border-radius:8px;
+            cursor:pointer; font-size:13px; font-weight:600;
+            display:flex; align-items:center; justify-content:center; gap:6px;
+            transition:all 0.3s;
+        }
+        .sidebar-actions .theme-btn {
+            background:rgba(255,255,255,0.1); color:white;
+        }
+        .sidebar-actions .theme-btn:hover {
+            background:rgba(255,255,255,0.2);
+        }
+        .sidebar-actions .logout-btn {
+            background:#d32f2f; color:white;
+        }
+        .sidebar-actions .logout-btn:hover {
+            background:#b71c1c;
+        }
+
+        /* ===== HAMBURGER (NDOGO NA YA KISASA) ===== */
+        .hamburger {
+            display:flex; align-items:center; justify-content:center;
+            background:var(--card-bg); border:none;
+            width:44px; height:44px; border-radius:12px;
+            cursor:pointer; position:fixed; top:15px; left:15px;
+            z-index:1100;
+            box-shadow:0 4px 12px rgba(0,0,0,0.15);
+            transition:all 0.3s;
+        }
+        .hamburger:hover { transform:scale(1.05); box-shadow:0 6px 16px rgba(0,0,0,0.2); }
+        .hamburger:active { transform:scale(0.95); }
+        .hamburger svg { width:22px; height:22px; stroke:var(--text-color); stroke-width:2.5; stroke-linecap:round; }
+
         .overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); z-index:999; }
         .overlay.active { display:block; }
 
         .main-content { margin-left:0; flex:1; padding:20px 25px; padding-top:70px; min-height:100vh; transition:margin-left 0.3s ease; }
         .sidebar.open ~ .main-content { margin-left:270px; }
 
-        .top-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; flex-wrap:wrap; gap:10px; background:linear-gradient(135deg,#1a237e,#0d47a1); padding:15px 25px; border-radius:12px; color:white; }
+        /* ===== TOP HEADER (BILA EMAIL NA THEME) ===== */
+        .top-header {
+            display:flex; align-items:center; gap:15px;
+            margin-bottom:25px; flex-wrap:wrap;
+            background:linear-gradient(135deg,#1a237e,#0d47a1);
+            padding:15px 25px; border-radius:12px; color:white;
+        }
+        .back-btn {
+            display:flex; align-items:center; justify-content:center;
+            background:rgba(255,255,255,0.15); border:none;
+            width:36px; height:36px; border-radius:10px;
+            cursor:pointer; color:white; flex-shrink:0;
+            transition:all 0.3s;
+        }
+        .back-btn:hover { background:rgba(255,255,255,0.25); }
+        .back-btn svg { width:18px; height:18px; stroke:white; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; fill:none; }
         .top-header .header-left h1 { font-size:24px; margin:0; }
-        .top-header .user-info span { font-weight:500; color:rgba(255,255,255,0.9); }
 
+        /* ===== STATS ===== */
         .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-bottom:30px; }
         .stat-card { background:var(--card-bg); padding:20px 24px; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,0.05); transition:transform 0.2s; }
         .stat-card:hover { transform:translateY(-2px); }
@@ -52,17 +129,20 @@
         .stat-card .stat-value.profit { color:#2e7d32; }
         .stat-card .stat-value.loss { color:#d32f2f; }
 
+        /* ===== CHARTS ===== */
         .charts-grid { display:grid; grid-template-columns:2fr 1fr; gap:20px; margin-bottom:20px; }
         .charts-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; }
         .chart-box { background:var(--card-bg); padding:20px; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,0.05); }
         .chart-box .chart-title { font-size:15px; font-weight:600; color:#0f1a3a; margin-bottom:15px; }
         .chart-box canvas { width:100% !important; height:220px !important; max-height:220px; }
 
+        /* ===== CONTAINERS ===== */
         .agent-container, .shop-container, .users-container { background:var(--card-bg); padding:20px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
         .users-container { overflow-x:auto; }
         .agent-container h2, .shop-container h2 { color:#1a237e; font-size:20px; margin-bottom:20px; }
         .users-container h2 { color:#1a237e; font-size:18px; margin-bottom:15px; }
 
+        /* ===== ACTIVATE FORM ===== */
         .activate-form { background:#e8eaf6; padding:20px; border-radius:12px; margin-bottom:20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
         .activate-form h3 { width:100%; color:#1a237e; font-size:16px; }
         .activate-form p { width:100%; font-size:13px; color:#555; }
@@ -70,6 +150,7 @@
         .activate-form button { padding:10px 25px; background:#2e7d32; color:white; border:none; border-radius:8px; cursor:pointer; font-size:14px; font-weight:bold; }
         .activate-form button:hover { background:#1b5e20; }
 
+        /* ===== TABLE ===== */
         table { width:100%; border-collapse:collapse; font-size:12px; min-width:800px; }
         th { background:#1a237e; color:white; padding:8px 10px; text-align:left; white-space:nowrap; font-size:11px; }
         td { padding:6px 10px; border-bottom:1px solid var(--border-color); font-size:12px; }
@@ -87,10 +168,12 @@
         .action-btn.delete { background:#d32f2f; color:white; }
         .action-btn.delete:hover { background:#b71c1c; }
 
+        /* ===== AGENT ITEM ===== */
         .agent-item { background:#f8f9fa; padding:15px; border-radius:10px; margin-bottom:15px; border-left:4px solid #1a237e; }
         .agent-item .agent-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
         .agent-item .agent-header h4 { color:#1a237e; }
 
+        /* ===== SHOP ITEM ===== */
         .shop-item { background:#f8f9fa; padding:15px; border-radius:10px; margin-bottom:15px; border-left:4px solid #2e7d32; }
         .shop-item .shop-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
         .shop-item .shop-header h4 { color:#2e7d32; }
@@ -99,6 +182,7 @@
         .shop-stat-card .label { font-size:12px; color:#888; text-transform:uppercase; font-weight:600; }
         .shop-stat-card .value { font-size:20px; font-weight:700; color:#2e7d32; margin-top:5px; }
 
+        /* ===== CONFIRM MODAL ===== */
         .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:99999; justify-content:center; align-items:center; }
         .modal-overlay.active { display:flex; }
         .modal-box { background:var(--card-bg); border-radius:12px; padding:0; max-width:450px; width:90%; box-shadow:0 10px 40px rgba(0,0,0,0.3); overflow:hidden; animation:modalFadeIn 0.2s ease; }
@@ -117,6 +201,7 @@
         .modal-btn.danger { background:#d32f2f; color:white; }
         .modal-btn.danger:hover { background:#b71c1c; }
 
+        /* ===== RESPONSIVE ===== */
         @media (max-width:1024px) {
             .charts-grid, .charts-grid-2 { grid-template-columns:1fr; }
             .stats-grid { grid-template-columns:repeat(2,1fr); }
@@ -148,7 +233,14 @@
 </head>
 <body>
 
-    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    <!-- ✅ HAMBURGER NDOGO NA YA KISASA (SVG) -->
+    <button class="hamburger" onclick="toggleSidebar()">
+        <svg viewBox="0 0 24 24" fill="none">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+    </button>
     <div class="overlay" onclick="toggleSidebar()"></div>
 
     <nav class="sidebar" id="sidebar">
@@ -162,20 +254,37 @@
             <li><a href="#" onclick="showPage('reports'); return false;"><span class="icon">📊</span> Ripoti</a></li>
             <li><a href="#" onclick="showPage('capital'); return false;"><span class="icon">💰</span> Capital Report</a></li>
             <li><a href="#" onclick="showPage('audit'); return false;"><span class="icon">📋</span> Audit Log</a></li>
-            <li class="logout-link"><a href="#" onclick="logout(); return false;"><span class="icon">🚪</span> Toka</a></li>
         </ul>
+
+        <!-- ✅ SIDEBAR BOTTOM: Admin + Theme + Logout -->
+        <div class="sidebar-bottom">
+            <div class="sidebar-admin">
+                <div class="avatar">A</div>
+                <div class="info">
+                    <div class="name" id="adminName">Admin</div>
+                    <div class="email" id="adminEmail">admin@example.com</div>
+                </div>
+            </div>
+            <div class="sidebar-actions">
+                <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙 Light</button>
+                <button class="logout-btn" onclick="logout()">🚪 Toka</button>
+            </div>
+        </div>
     </nav>
 
     <div class="main-content">
+        <!-- ✅ TOP HEADER: Mshale wa kurudi + Title -->
         <div class="top-header">
+            <button class="back-btn" onclick="goBack()" title="Rudi nyuma">
+                <svg viewBox="0 0 24 24">
+                    <line x1="19" y1="12" x2="5" y2="12"/>
+                    <polyline points="12 19 5 12 12 5"/>
+                </svg>
+            </button>
             <div class="header-left"><h1 id="pageTitle">ADMIN DASHBOARD</h1></div>
-            <div class="user-info">
-                <span id="adminName">Admin</span>
-                <button onclick="toggleTheme()" style="background:rgba(255,255,255,0.2); border:none; color:white; padding:6px 12px; border-radius:6px; cursor:pointer; margin-left:10px;" id="themeBtn">🌙</button>
-            </div>
         </div>
 
-        <!-- PAGE: DASHBOARD -->
+        <!-- ===== PAGE: DASHBOARD ===== -->
         <div id="page-dashboard" class="page-content">
             <div class="stats-grid">
                 <div class="stat-card"><div class="stat-label">Jumla ya Mauzo</div><div class="stat-value" id="totalSales">0 TSh</div></div>
@@ -183,17 +292,19 @@
                 <div class="stat-card"><div class="stat-label">Idadi ya Mauzo</div><div class="stat-value" id="totalSalesCount">0</div></div>
                 <div class="stat-card"><div class="stat-label">Jumla ya Faida (Agent)</div><div class="stat-value" id="totalAgentProfit">0 TSh</div></div>
             </div>
+
             <div class="charts-grid">
                 <div class="chart-box"><div class="chart-title">Sales Trend</div><canvas id="salesTrendChart"></canvas></div>
                 <div class="chart-box"><div class="chart-title">Sales by Staff</div><canvas id="salesLocationChart"></canvas></div>
             </div>
+
             <div class="charts-grid-2">
                 <div class="chart-box"><div class="chart-title">🧩 Sales By Category</div><canvas id="salesCategoryChart"></canvas></div>
                 <div class="chart-box"><div class="chart-title">📊 Mauzo ya Mwezi</div><canvas id="monthlyChart"></canvas></div>
             </div>
         </div>
 
-        <!-- PAGE: USERS -->
+        <!-- ===== PAGE: USERS ===== -->
         <div id="page-users" class="page-content" style="display:none;">
             <div class="users-container">
                 <div class="activate-form">
@@ -207,7 +318,7 @@
             </div>
         </div>
 
-        <!-- PAGE: SALES -->
+        <!-- ===== PAGE: SALES ===== -->
         <div id="page-sales" class="page-content" style="display:none;">
             <div style="background:var(--card-bg); padding:20px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.08); overflow-x:auto;">
                 <h2 style="color:#1a237e; font-size:18px; margin-bottom:15px;">Mauzo Yote</h2>
@@ -222,26 +333,38 @@
                 </div>
                 <div id="allSalesTableWrapper">
                     <table id="salesTable">
-                        <thead><tr><th>#</th><th>Bidhaa</th><th>Idadi</th><th>Bei</th><th>Jumla</th><th>Staff</th><th>Tarehe</th><th>Kitendo</th></tr></thead>
-                        <tbody id="salesTableBody"><tr><td colspan="8" style="text-align:center; padding:30px; color:#999;">Loading...</td></tr></tbody>
+                        <thead>
+                            <tr>
+                                <th>#</th><th>Bidhaa</th><th>Idadi</th><th>Bei</th><th>Jumla</th><th>Staff</th><th>Tarehe</th><th>Kitendo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTableBody">
+                            <tr><td colspan="8" style="text-align:center; padding:30px; color:#999;">Loading...</td></tr>
+                        </tbody>
                     </table>
                 </div>
             </div>
         </div>
 
-        <!-- PAGE: AGENT -->
+        <!-- ===== PAGE: AGENT ===== -->
         <div id="page-agent" class="page-content" style="display:none;">
             <div class="agent-container">
                 <h2>🤖 Agents System Data</h2>
                 <div style="margin-bottom:20px; text-align:right; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
-                    <button onclick="loadAgentData()" style="background:#2e7d32; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; font-size:14px; font-weight:bold;">🔄 Refresh</button>
-                    <button onclick="sendInvoiceToAll(event)" style="background:#1a237e; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; font-size:14px; font-weight:bold;">📧 Tuma Invoice kwa Wote</button>
+                    <button onclick="loadAgentData()"
+                            style="background:#2e7d32; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; font-size:14px; font-weight:bold;">
+                        🔄 Refresh
+                    </button>
+                    <button onclick="sendInvoiceToAll(event)"
+                            style="background:#1a237e; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; font-size:14px; font-weight:bold;">
+                        📧 Tuma Invoice kwa Wote
+                    </button>
                 </div>
                 <div id="agentStaffList"><p style="text-align:center;color:#999;">Loading...</p></div>
             </div>
         </div>
 
-        <!-- PAGE: SHOP -->
+        <!-- ===== PAGE: SHOP ===== -->
         <div id="page-shop" class="page-content" style="display:none;">
             <div class="shop-container">
                 <h2>🏪 Shop System - Data za Shop Staff</h2>
@@ -254,7 +377,7 @@
             </div>
         </div>
 
-        <!-- PAGE: REPORTS -->
+        <!-- ===== PAGE: REPORTS ===== -->
         <div id="page-reports" class="page-content" style="display:none;">
             <div style="background:var(--card-bg); padding:20px; border-radius:12px;">
                 <h2 style="color:#1a237e; font-size:18px; margin-bottom:15px;">📊 Ripoti ya Mwezi</h2>
@@ -262,21 +385,25 @@
             </div>
         </div>
 
-        <!-- PAGE: CAPITAL REPORT -->
+        <!-- ===== PAGE: CAPITAL REPORT ===== -->
         <div id="page-capital" class="page-content" style="display:none;">
             <div style="background:var(--card-bg); padding:20px; border-radius:12px;">
                 <h2 style="color:#1a237e; font-size:18px; margin-bottom:15px;">💰 Ripoti ya Capital kwa Mwezi</h2>
                 <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center;">
                     <label style="font-weight:600; font-size:14px;">Chagua Mwezi:</label>
-                    <input type="month" id="capitalMonth" style="padding:8px 12px; border:1px solid #ddd; border-radius:6px; font-size:14px;">
-                    <button onclick="loadCapitalReport()" style="background:#1a237e; color:white; border:none; padding:8px 20px; border-radius:6px; cursor:pointer; font-size:14px; font-weight:600;">🔍 Tafuta</button>
+                    <input type="month" id="capitalMonth"
+                           style="padding:8px 12px; border:1px solid #ddd; border-radius:6px; font-size:14px;">
+                    <button onclick="loadCapitalReport()"
+                            style="background:#1a237e; color:white; border:none; padding:8px 20px; border-radius:6px; cursor:pointer; font-size:14px; font-weight:600;">
+                        🔍 Tafuta
+                    </button>
                 </div>
                 <div id="capitalSummary" style="margin-bottom:20px;"></div>
                 <div id="capitalReportTable"></div>
             </div>
         </div>
 
-        <!-- PAGE: AUDIT LOG -->
+        <!-- ===== PAGE: AUDIT LOG ===== -->
         <div id="page-audit" class="page-content" style="display:none;">
             <div style="background:var(--card-bg); padding:20px; border-radius:12px;">
                 <h2 style="color:#1a237e; font-size:18px; margin-bottom:15px;">📋 Audit Log</h2>
@@ -300,10 +427,13 @@
         </div>
     </div>
 
-    <!-- CONFIRM MODAL -->
+    <!-- ===== CONFIRM MODAL ===== -->
     <div class="modal-overlay" id="confirmModal">
         <div class="modal-box">
-            <div class="modal-header"><span style="font-size:24px;">📊</span><h3>SALES SYSTEM</h3></div>
+            <div class="modal-header">
+                <span style="font-size:24px;">📊</span>
+                <h3>SALES SYSTEM</h3>
+            </div>
             <div class="modal-body">
                 <p id="confirmMessage"></p>
                 <p class="sub" id="confirmSubMessage"></p>
@@ -315,15 +445,19 @@
         </div>
     </div>
 
-    <script src="shared.js"></script>
-    <script src="pwa.js"></script>
+    <script src="shared.js?v=3"></script>
+    <script src="pwa.js?v=3"></script>
     <script>
         const API_URL = window.location.origin;
         const token = localStorage.getItem('token');
+
         if (!token) window.location.href = 'login.html';
 
+        // =========================================================
         // CONFIRM MODAL
+        // =========================================================
         let confirmResolve = null;
+
         function showConfirm(message, subMessage = '', okText = 'Sawa', cancelText = 'Ghairi', isDanger = false) {
             return new Promise((resolve) => {
                 confirmResolve = resolve;
@@ -336,18 +470,28 @@
                 document.getElementById('confirmModal').classList.add('active');
             });
         }
+
         function closeConfirm(result) {
             document.getElementById('confirmModal').classList.remove('active');
-            if (confirmResolve) { confirmResolve(result); confirmResolve = null; }
+            if (confirmResolve) {
+                confirmResolve(result);
+                confirmResolve = null;
+            }
         }
+
         document.getElementById('confirmModal').addEventListener('click', (e) => {
             if (e.target.id === 'confirmModal') closeConfirm(false);
         });
+
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && document.getElementById('confirmModal').classList.contains('active')) closeConfirm(false);
+            if (e.key === 'Escape' && document.getElementById('confirmModal').classList.contains('active')) {
+                closeConfirm(false);
+            }
         });
 
+        // =========================================================
         // PAGE NAVIGATION
+        // =========================================================
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('open');
             document.querySelector('.overlay').classList.toggle('active');
@@ -355,6 +499,20 @@
         function closeSidebar() {
             document.getElementById('sidebar').classList.remove('open');
             document.querySelector('.overlay').classList.remove('active');
+        }
+
+        // ✅ MSHALE WA KURUDI NYUMA
+        function goBack() {
+            const pages = ['dashboard', 'users', 'sales', 'agent', 'shop', 'reports', 'capital', 'audit'];
+            const current = document.querySelector('.page-content:not([style*="display:none"])')?.id?.replace('page-', '');
+            const currentIndex = pages.indexOf(current);
+            
+            if (currentIndex > 0) {
+                showPage(pages[currentIndex - 1]);
+            } else {
+                // Kama tupo dashboard, fungua sidebar
+                toggleSidebar();
+            }
         }
 
         function showPage(page) {
@@ -365,13 +523,20 @@
             document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
             const pageMap = { 'dashboard': 0, 'users': 1, 'sales': 2, 'agent': 3, 'shop': 4, 'reports': 5, 'capital': 6, 'audit': 7 };
             const navLinks = document.querySelectorAll('.sidebar-nav a');
-            if (pageMap[page] !== undefined && navLinks[pageMap[page]]) navLinks[pageMap[page]].classList.add('active');
+            if (pageMap[page] !== undefined && navLinks[pageMap[page]]) {
+                navLinks[pageMap[page]].classList.add('active');
+            }
             if (window.innerWidth <= 768) closeSidebar();
 
             const titles = {
-                'dashboard': 'ADMIN DASHBOARD', 'users': 'Watumiaji', 'sales': 'Mauzo Yote',
-                'agent': 'Agent System', 'shop': 'Shop System', 'reports': 'Ripoti',
-                'capital': 'Capital Report', 'audit': 'Audit Log'
+                'dashboard': 'ADMIN DASHBOARD',
+                'users': 'Watumiaji',
+                'sales': 'Mauzo Yote',
+                'agent': 'Agent System',
+                'shop': 'Shop System',
+                'reports': 'Ripoti',
+                'capital': 'Capital Report',
+                'audit': 'Audit Log'
             };
             document.getElementById('pageTitle').textContent = titles[page] || page;
 
@@ -392,7 +557,9 @@
             if (page === 'audit') loadAuditLog();
         }
 
+        // =========================================================
         // FETCH SALES
+        // =========================================================
         async function fetchSales() {
             try {
                 const res = await apiFetch('/sales/');
@@ -402,7 +569,9 @@
             } catch (e) { return []; }
         }
 
+        // =========================================================
         // DELETE SALE
+        // =========================================================
         async function deleteSale(saleId) {
             const ok = await showConfirm('Futa mauzo haya?', 'Hatua hii haiwezi kurekebishwa!', 'Futa', 'Ghairi', true);
             if (!ok) return;
@@ -420,7 +589,9 @@
             } catch (e) { showToast('❌ Error: ' + e.message, 'error'); }
         }
 
+        // =========================================================
         // LOAD DASHBOARD
+        // =========================================================
         async function loadDashboardData() {
             const sales = await fetchSales();
             let totalAmount = 0, totalQty = 0;
@@ -445,7 +616,8 @@
                 const res = await apiFetch('/users/me');
                 if (res && res.ok) {
                     const user = await res.json();
-                    document.getElementById('adminName').textContent = user.email;
+                    document.getElementById('adminName').textContent = user.name || 'Admin';
+                    document.getElementById('adminEmail').textContent = user.email;
                 }
             } catch (e) {}
 
@@ -480,7 +652,10 @@
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(26,35,126,0.9)', titleColor: '#fff', bodyColor: '#fff', callbacks: { label: c => 'TSh ' + c.parsed.y.toLocaleString('sw-TZ') } } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: 'rgba(26,35,126,0.9)', titleColor: '#fff', bodyColor: '#fff', callbacks: { label: c => 'TSh ' + c.parsed.y.toLocaleString('sw-TZ') } }
+                    },
                     scales: { y: { beginAtZero: true, ticks: { callback: v => v.toLocaleString('sw-TZ'), font: { size: 10 } } }, x: { grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 45 } } }
                 }
             });
@@ -541,12 +716,17 @@
                             backgroundColor: ['#1a237e', '#2e7d32', '#ff9800'],
                         }],
                     },
-                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => 'TSh ' + c.parsed.y.toLocaleString('sw-TZ') } } } }
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => 'TSh ' + c.parsed.y.toLocaleString('sw-TZ') } } }
+                    }
                 });
             } catch (e) {}
         }
 
+        // =========================================================
         // USERS
+        // =========================================================
         async function loadUsers() {
             try {
                 const res = await apiFetch('/users/all');
@@ -600,7 +780,9 @@
                 } else {
                     showToast('❌ ' + (data.detail || 'Activation failed'), 'error');
                 }
-            } catch (e) { showToast('❌ ' + e.message, 'error'); }
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
         }
 
         async function activateUserByEmail(email) {
@@ -645,7 +827,9 @@
             } catch (e) { showToast('❌ Error: ' + e.message, 'error'); }
         }
 
+        // =========================================================
         // ALL SALES
+        // =========================================================
         async function loadAllSalesFull() {
             try {
                 const res = await apiFetch('/sales/');
@@ -682,7 +866,9 @@
             }
         }
 
+        // =========================================================
         // AGENT DATA
+        // =========================================================
         async function loadAgentData() {
             showLoading('agentStaffList');
             try {
@@ -696,7 +882,9 @@
                 }
 
                 const openDetails = [];
-                document.querySelectorAll('#agentStaffList details[open]').forEach((el, i) => { openDetails.push(i); });
+                document.querySelectorAll('#agentStaffList details[open]').forEach((el, i) => {
+                    openDetails.push(i);
+                });
 
                 let html = '';
                 agentData.forEach((agent, idx) => {
@@ -710,20 +898,39 @@
                                 <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                                     <span style="font-size:12px; color:#0d47a1;">Mtaji Mwanzo: ${fmt(agent.initial_capital)} TSh</span>
                                     <span style="font-size:12px; color:#e65100;">Mtaji Sasa: ${fmt(agent.current_capital)} TSh</span>
-                                    <span style="font-size:12px; color:${(agent.total_profit || 0) >= 0 ? '#2e7d32' : '#d32f2f'};">Faida: ${fmt(agent.total_profit)} TSh</span>
-                                    <button onclick='sendInvoice(${agent.staff_id}, ${nameJson})' style="background:#1a237e; color:white; border:none; padding:4px 12px; border-radius:4px; cursor:pointer; font-size:11px;">📧 Invoice</button>
-                                    <button onclick='downloadInvoicePDF(${agent.staff_id}, ${nameJson})' style="background:#2e7d32; color:white; border:none; padding:4px 12px; border-radius:4px; cursor:pointer; font-size:11px;">📥 PDF</button>
-                                    <button onclick='deleteCapitalOnly(${agent.staff_id}, ${nameJson})' style="background:#ff9800; color:white; border:none; padding:4px 12px; border-radius:4px; cursor:pointer; font-size:11px;">Futa Mtaji</button>
-                                    <button onclick='deleteAllAgentData(${agent.staff_id}, ${nameJson})' style="background:#d32f2f; color:white; border:none; padding:4px 12px; border-radius:4px; cursor:pointer; font-size:11px;">🗑️ Futa Zote</button>
+                                    <span style="font-size:12px; color:${(agent.total_profit || 0) >= 0 ? '#2e7d32' : '#d32f2f'};">
+                                        Faida: ${fmt(agent.total_profit)} TSh
+                                    </span>
+                                    <button onclick='sendInvoice(${agent.staff_id}, ${nameJson})'
+                                            style="background:#1a237e; color:white; border:none; padding:4px 12px; border-radius:4px; cursor:pointer; font-size:11px;">
+                                        📧 Invoice
+                                    </button>
+                                    <button onclick='downloadInvoicePDF(${agent.staff_id}, ${nameJson})'
+                                            style="background:#2e7d32; color:white; border:none; padding:4px 12px; border-radius:4px; cursor:pointer; font-size:11px;">
+                                        📥 PDF
+                                    </button>
+                                    <button onclick='deleteCapitalOnly(${agent.staff_id}, ${nameJson})'
+                                            style="background:#ff9800; color:white; border:none; padding:4px 12px; border-radius:4px; cursor:pointer; font-size:11px;">
+                                        Futa Mtaji
+                                    </button>
+                                    <button onclick='deleteAllAgentData(${agent.staff_id}, ${nameJson})'
+                                            style="background:#d32f2f; color:white; border:none; padding:4px 12px; border-radius:4px; cursor:pointer; font-size:11px;">
+                                        🗑️ Futa Zote
+                                    </button>
                                 </div>
                             </div>
 
                             <div style="margin-top:12px; background:#f3e5f5; padding:10px 14px; border-radius:8px; border-left:4px solid #9c27b0;">
                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                                     <strong style="color:#6a1b9a; font-size:13px;">📝 Notes kwa Agent</strong>
-                                    <button onclick='showNoteModal(${agent.staff_id}, ${nameJson})' style="background:#9c27b0; color:white; border:none; padding:3px 10px; border-radius:4px; cursor:pointer; font-size:10px;">➕ Ongeza</button>
+                                    <button onclick='showNoteModal(${agent.staff_id}, ${nameJson})'
+                                            style="background:#9c27b0; color:white; border:none; padding:3px 10px; border-radius:4px; cursor:pointer; font-size:10px;">
+                                        ➕ Ongeza
+                                    </button>
                                 </div>
-                                <div id="notes_${agent.staff_id}" style="font-size:12px; color:#555;"><em style="color:#999;">Loading...</em></div>
+                                <div id="notes_${agent.staff_id}" style="font-size:12px; color:#555;">
+                                    <em style="color:#999;">Loading...</em>
+                                </div>
                             </div>
 
                             <details style="margin-top:10px;" ${openDetails.includes(idx) ? 'open' : ''}>
@@ -732,12 +939,14 @@
                                 </summary>
                                 <div style="margin-top:10px; overflow-x:auto;">
                                     <table>
-                                        <thead><tr>
-                                            <th>#</th><th>Tarehe</th><th>Cash</th>
-                                            <th>Hal F</th><th>Voda F</th><th>Airtel F</th><th>Tigo F</th><th>Jumla F</th>
-                                            <th>Hal L</th><th>Voda L</th><th>Airtel L</th><th>Tigo L</th><th>Jumla L</th>
-                                            <th>Jumla</th><th>Faida</th><th>Kitendo</th>
-                                        </tr></thead>
+                                        <thead>
+                                            <tr>
+                                                <th>#</th><th>Tarehe</th><th>Cash</th>
+                                                <th>Hal F</th><th>Voda F</th><th>Airtel F</th><th>Tigo F</th><th>Jumla F</th>
+                                                <th>Hal L</th><th>Voda L</th><th>Airtel L</th><th>Tigo L</th><th>Jumla L</th>
+                                                <th>Jumla</th><th>Faida</th><th>Kitendo</th>
+                                            </tr>
+                                        </thead>
                                         <tbody>
                     `;
 
@@ -753,24 +962,52 @@
                         Object.keys(byDate).sort().forEach(dateKey => {
                             const items = byDate[dateKey];
                             const dayProfit = items.reduce((s, i) => s + (i.daily_profit || 0), 0);
-                            html += `<tr style="background:#e3f2fd; font-weight:bold;">
-                                <td colspan="15" style="padding:6px 8px; color:#0d47a1;">${escapeHtml(dateKey)} <span style="color:${dayProfit >= 0 ? '#2e7d32' : '#d32f2f'}; margin-left:15px;">Faida: ${fmt(dayProfit)} TSh</span></td>
-                                <td style="padding:6px 8px; text-align:center;">
-                                    <button onclick="deleteAgentDataByDate(${agent.staff_id}, '${escapeHtml(dateKey)}')" style="background:#d32f2f; color:white; border:none; padding:2px 6px; border-radius:4px; cursor:pointer; font-size:9px;">🗑️ Siku</button>
-                                </td>
-                            </tr>`;
+
+                            html += `
+                                <tr style="background:#e3f2fd; font-weight:bold;">
+                                    <td colspan="15" style="padding:6px 8px; color:#0d47a1;">
+                                        ${escapeHtml(dateKey)}
+                                        <span style="color:${dayProfit >= 0 ? '#2e7d32' : '#d32f2f'}; margin-left:15px;">
+                                            Faida: ${fmt(dayProfit)} TSh
+                                        </span>
+                                    </td>
+                                    <td style="padding:6px 8px; text-align:center;">
+                                        <button onclick="deleteAgentDataByDate(${agent.staff_id}, '${escapeHtml(dateKey)}')"
+                                                style="background:#d32f2f; color:white; border:none; padding:2px 6px; border-radius:4px; cursor:pointer; font-size:9px;">
+                                            🗑️ Siku
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+
                             items.forEach(item => {
                                 count++;
                                 const tF = (item.float_halotel || 0) + (item.float_voda || 0) + (item.float_airtel || 0) + (item.float_tigo || 0);
                                 const tL = (item.lipa_halotel || 0) + (item.lipa_voda || 0) + (item.lipa_airtel || 0) + (item.lipa_tigo || 0);
                                 const profitColor = (item.daily_profit || 0) >= 0 ? '#2e7d32' : '#d32f2f';
+
                                 html += `<tr>
-                                    <td>${count}</td><td>${escapeHtml(item.date)}</td>
-                                    <td>${fmt(item.cash)}</td><td>${fmt(item.float_halotel)}</td><td>${fmt(item.float_voda)}</td><td>${fmt(item.float_airtel)}</td><td>${fmt(item.float_tigo)}</td><td><strong>${fmt(tF)}</strong></td>
-                                    <td>${fmt(item.lipa_halotel)}</td><td>${fmt(item.lipa_voda)}</td><td>${fmt(item.lipa_airtel)}</td><td>${fmt(item.lipa_tigo)}</td><td><strong>${fmt(tL)}</strong></td>
+                                    <td>${count}</td>
+                                    <td>${escapeHtml(item.date)}</td>
+                                    <td>${fmt(item.cash)}</td>
+                                    <td>${fmt(item.float_halotel)}</td>
+                                    <td>${fmt(item.float_voda)}</td>
+                                    <td>${fmt(item.float_airtel)}</td>
+                                    <td>${fmt(item.float_tigo)}</td>
+                                    <td><strong>${fmt(tF)}</strong></td>
+                                    <td>${fmt(item.lipa_halotel)}</td>
+                                    <td>${fmt(item.lipa_voda)}</td>
+                                    <td>${fmt(item.lipa_airtel)}</td>
+                                    <td>${fmt(item.lipa_tigo)}</td>
+                                    <td><strong>${fmt(tL)}</strong></td>
                                     <td><strong style="color:#1a237e;">${fmt(item.daily_total)}</strong></td>
                                     <td><strong style="color:${profitColor};">${fmt(item.daily_profit)}</strong></td>
-                                    <td style="text-align:center;"><button onclick="deleteSingleAgentData(${item.id})" style="background:#d32f2f; color:white; border:none; padding:2px 6px; border-radius:4px; cursor:pointer; font-size:9px;">🗑️</button></td>
+                                    <td style="text-align:center;">
+                                        <button onclick="deleteSingleAgentData(${item.id})"
+                                                style="background:#d32f2f; color:white; border:none; padding:2px 6px; border-radius:4px; cursor:pointer; font-size:9px;">
+                                            🗑️
+                                        </button>
+                                    </td>
                                 </tr>`;
                             });
                         });
@@ -782,14 +1019,18 @@
                 });
 
                 container.innerHTML = html;
-                agentData.forEach(agent => loadNotes(agent.staff_id));
+                agentData.forEach(agent => {
+                    loadNotes(agent.staff_id);
+                });
             } catch (e) {
                 console.error(e);
                 document.getElementById('agentStaffList').innerHTML = '<p style="color:red;">❌ Error loading data</p>';
             }
         }
 
+        // =========================================================
         // NOTES
+        // =========================================================
         async function loadNotes(staffId) {
             try {
                 const res = await apiFetch(`/agent/notes/${staffId}`);
@@ -797,37 +1038,57 @@
                 const notes = await res.json();
                 const container = document.getElementById(`notes_${staffId}`);
                 if (!container) return;
+
                 if (!notes || notes.length === 0) {
                     container.innerHTML = '<em style="color:#999;">Hakuna notes bado.</em>';
                     return;
                 }
+
                 let html = '';
                 notes.forEach(n => {
-                    html += `<div style="background:white; padding:8px 10px; border-radius:6px; margin-bottom:6px; border-left:3px solid #9c27b0;">
-                        <div style="display:flex; justify-content:space-between; align-items:start; gap:8px;">
-                            <div style="flex:1;">
-                                <p style="margin:0 0 4px 0; color:#333;">${escapeHtml(n.note)}</p>
-                                <small style="color:#888; font-size:10px;">👤 ${escapeHtml(n.author)} • ${escapeHtml(n.created_at)}</small>
+                    html += `
+                        <div style="background:white; padding:8px 10px; border-radius:6px; margin-bottom:6px; border-left:3px solid #9c27b0;">
+                            <div style="display:flex; justify-content:space-between; align-items:start; gap:8px;">
+                                <div style="flex:1;">
+                                    <p style="margin:0 0 4px 0; color:#333;">${escapeHtml(n.note)}</p>
+                                    <small style="color:#888; font-size:10px;">👤 ${escapeHtml(n.author)} • ${escapeHtml(n.created_at)}</small>
+                                </div>
+                                <button onclick="deleteNote(${n.id}, ${staffId})"
+                                        style="background:#e57373; color:white; border:none; padding:2px 6px; border-radius:3px; cursor:pointer; font-size:9px; white-space:nowrap;">
+                                    🗑️
+                                </button>
                             </div>
-                            <button onclick="deleteNote(${n.id}, ${staffId})" style="background:#e57373; color:white; border:none; padding:2px 6px; border-radius:3px; cursor:pointer; font-size:9px; white-space:nowrap;">🗑️</button>
                         </div>
-                    </div>`;
+                    `;
                 });
                 container.innerHTML = html;
-            } catch (e) { console.error(e); }
+            } catch (e) {
+                console.error('Load notes error:', e);
+            }
         }
 
         async function showNoteModal(staffId, staffName) {
             const note = prompt(`Andika note kwa ${staffName}:\n(max 500 chars)`);
             if (!note || note.trim().length === 0) return;
-            if (note.length > 500) { showToast('Note ni ndefu sana (max 500 chars)', 'error'); return; }
+            if (note.length > 500) {
+                showToast('Note ni ndefu sana (max 500 chars)', 'error');
+                return;
+            }
             try {
-                const res = await apiFetch(`/agent/note/${staffId}?note=${encodeURIComponent(note.trim())}`, { method: 'POST' });
+                const res = await apiFetch(`/agent/note/${staffId}?note=${encodeURIComponent(note.trim())}`, {
+                    method: 'POST',
+                });
                 if (!res) return;
                 const data = await res.json();
-                if (res.ok) { showToast('✅ Note imeongezwa!', 'success'); loadNotes(staffId); }
-                else { showToast('❌ ' + (data.detail || 'Failed'), 'error'); }
-            } catch (e) { showToast('❌ ' + e.message, 'error'); }
+                if (res.ok) {
+                    showToast('✅ Note imeongezwa!', 'success');
+                    loadNotes(staffId);
+                } else {
+                    showToast('❌ ' + (data.detail || 'Failed'), 'error');
+                }
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
         }
 
         async function deleteNote(noteId, staffId) {
@@ -837,19 +1098,33 @@
                 const res = await apiFetch(`/agent/note/${noteId}`, { method: 'DELETE' });
                 if (!res) return;
                 const data = await res.json();
-                if (res.ok) { showToast('✅ Note imefutwa!', 'success'); loadNotes(staffId); }
-                else { showToast('❌ ' + (data.detail || 'Failed'), 'error'); }
-            } catch (e) { showToast('❌ ' + e.message, 'error'); }
+                if (res.ok) {
+                    showToast('✅ Note imefutwa!', 'success');
+                    loadNotes(staffId);
+                } else {
+                    showToast('❌ ' + (data.detail || 'Failed'), 'error');
+                }
+            } catch (e) {
+                showToast('❌ ' + e.message, 'error');
+            }
         }
 
+        // =========================================================
         // SHOP DATA
+        // =========================================================
         async function loadShopData() {
             try {
                 const res = await apiFetch('/agent/shop_data');
                 if (!res || !res.ok) throw new Error('Failed to load shop data');
                 const shopData = await res.json();
+
                 let totalSales = 0, totalQty = 0, totalCount = 0;
-                shopData.forEach(s => { totalSales += s.total_sales || 0; totalQty += s.total_quantity || 0; totalCount += s.sales_count || 0; });
+                shopData.forEach(s => {
+                    totalSales += s.total_sales || 0;
+                    totalQty += s.total_quantity || 0;
+                    totalCount += s.sales_count || 0;
+                });
+
                 document.getElementById('adminShopTotal').textContent = fmt(totalSales) + ' TSh';
                 document.getElementById('adminShopQty').textContent = totalQty;
                 document.getElementById('adminShopCount').textContent = totalCount;
@@ -862,33 +1137,43 @@
 
                 let html = '';
                 shopData.forEach(shop => {
-                    html += `<div class="shop-item">
-                        <div class="shop-header">
-                            <h4>👤 ${escapeHtml(shop.staff_name)} <span style="font-size:12px; color:#888; font-weight:normal;">(ID: ${shop.staff_id})</span></h4>
-                            <span style="font-size:12px; color:#888;">Mauzo: ${fmt(shop.total_sales)} TSh</span>
-                        </div>
-                        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:10px;">
-                            <div><strong>Mauzo:</strong> ${fmt(shop.total_sales)} TSh</div>
-                            <div><strong>Bidhaa:</strong> ${shop.total_quantity || 0}</div>
-                            <div><strong>Idadi:</strong> ${shop.sales_count || 0}</div>
-                        </div>
-                        <details>
-                            <summary style="cursor:pointer; color:#2e7d32; font-weight:600;">Mauzo (${shop.sales ? shop.sales.length : 0})</summary>
-                            <div style="margin-top:10px; overflow-x:auto;">
-                                <table>
-                                    <thead><tr style="background:#e8f5e9;"><th>#</th><th>Bidhaa</th><th>Idadi</th><th>Bei</th><th>Jumla</th><th>Tarehe</th></tr></thead>
-                                    <tbody>
+                    html += `
+                        <div class="shop-item">
+                            <div class="shop-header">
+                                <h4>👤 ${escapeHtml(shop.staff_name)} <span style="font-size:12px; color:#888; font-weight:normal;">(ID: ${shop.staff_id})</span></h4>
+                                <span style="font-size:12px; color:#888;">Mauzo: ${fmt(shop.total_sales)} TSh</span>
+                            </div>
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:10px;">
+                                <div><strong>Mauzo:</strong> ${fmt(shop.total_sales)} TSh</div>
+                                <div><strong>Bidhaa:</strong> ${shop.total_quantity || 0}</div>
+                                <div><strong>Idadi:</strong> ${shop.sales_count || 0}</div>
+                            </div>
+                            <details>
+                                <summary style="cursor:pointer; color:#2e7d32; font-weight:600;">Mauzo (${shop.sales ? shop.sales.length : 0})</summary>
+                                <div style="margin-top:10px; overflow-x:auto;">
+                                    <table>
+                                        <thead>
+                                            <tr style="background:#e8f5e9;">
+                                                <th>#</th><th>Bidhaa</th><th>Idadi</th><th>Bei</th><th>Jumla</th><th>Tarehe</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
                     `;
                     if (shop.sales) {
                         shop.sales.forEach((s, idx) => {
                             html += `<tr>
-                                <td>${idx + 1}</td><td>${escapeHtml(s.product_name)}</td><td>${s.quantity}</td>
-                                <td>${fmt(s.price)} TSh</td><td style="font-weight:bold; color:#2e7d32;">${fmt(s.total_amount)} TSh</td><td>${escapeHtml(s.date)}</td>
+                                <td>${idx + 1}</td>
+                                <td>${escapeHtml(s.product_name)}</td>
+                                <td>${s.quantity}</td>
+                                <td>${fmt(s.price)} TSh</td>
+                                <td style="font-weight:bold; color:#2e7d32;">${fmt(s.total_amount)} TSh</td>
+                                <td>${escapeHtml(s.date)}</td>
                             </tr>`;
                         });
                     }
                     html += `</tbody></table></div></details></div>`;
                 });
+
                 container.innerHTML = html;
             } catch (e) {
                 console.error(e);
@@ -896,7 +1181,9 @@
             }
         }
 
+        // =========================================================
         // REPORTS
+        // =========================================================
         async function loadMonthlyReport() {
             try {
                 const res = await apiFetch('/reports/monthly');
@@ -905,27 +1192,33 @@
                     return;
                 }
                 const data = await res.json();
-                let html = `<div class="stats-grid">
-                    <div class="stat-card"><div class="stat-label">Mauzo (Mwezi)</div><div class="stat-value">${fmt(data.sales.total_amount)} TSh</div></div>
-                    <div class="stat-card"><div class="stat-label">Bidhaa</div><div class="stat-value">${data.sales.total_quantity}</div></div>
-                    <div class="stat-card"><div class="stat-label">Idadi ya Mauzo</div><div class="stat-value">${data.sales.count}</div></div>
-                    <div class="stat-card"><div class="stat-label">Faida ya Agent</div><div class="stat-value ${data.agent.profit >= 0 ? 'profit' : 'loss'}">${fmt(data.agent.profit)} TSh</div></div>
-                </div>`;
+                let html = `
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="stat-label">Mauzo (Mwezi)</div><div class="stat-value">${fmt(data.sales.total_amount)} TSh</div></div>
+                        <div class="stat-card"><div class="stat-label">Bidhaa</div><div class="stat-value">${data.sales.total_quantity}</div></div>
+                        <div class="stat-card"><div class="stat-label">Idadi ya Mauzo</div><div class="stat-value">${data.sales.count}</div></div>
+                        <div class="stat-card"><div class="stat-label">Faida ya Agent</div><div class="stat-value ${data.agent.profit >= 0 ? 'profit' : 'loss'}">${fmt(data.agent.profit)} TSh</div></div>
+                    </div>
+                `;
                 document.getElementById('reportContent').innerHTML = html;
             } catch (e) {
                 document.getElementById('reportContent').innerHTML = '<p style="color:red;">❌ Error: ' + e.message + '</p>';
             }
         }
 
+        // =========================================================
         // CAPITAL REPORT
+        // =========================================================
         async function loadCapitalReport() {
             const monthInput = document.getElementById('capitalMonth');
             let month = monthInput.value;
+
             if (!month) {
                 const now = new Date();
                 month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
                 monthInput.value = month;
             }
+
             try {
                 const res = await apiFetch(`/agent/capital_report?month=${month}`);
                 if (!res || !res.ok) {
@@ -933,40 +1226,76 @@
                     return;
                 }
                 const data = await res.json();
+
                 const s = data.summary;
                 document.getElementById('capitalSummary').innerHTML = `
                     <div class="stats-grid">
-                        <div class="stat-card"><div class="stat-label">Agents</div><div class="stat-value">${s.total_agents}</div></div>
-                        <div class="stat-card"><div class="stat-label">Jumla Capital</div><div class="stat-value">${fmt(s.total_initial_capital)} TSh</div></div>
-                        <div class="stat-card"><div class="stat-label">Jumla Faida</div><div class="stat-value ${s.profit_status === 'profit' ? 'profit' : 'loss'}">${fmt(s.total_profit)} TSh</div></div>
-                        <div class="stat-card"><div class="stat-label">Jumla Mauzo (Mwezi)</div><div class="stat-value">${fmt(s.total_month_sales)} TSh</div></div>
-                    </div>`;
+                        <div class="stat-card">
+                            <div class="stat-label">Agents</div>
+                            <div class="stat-value">${s.total_agents}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Jumla Capital</div>
+                            <div class="stat-value">${fmt(s.total_initial_capital)} TSh</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Jumla Faida</div>
+                            <div class="stat-value ${s.profit_status === 'profit' ? 'profit' : 'loss'}">${fmt(s.total_profit)} TSh</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Jumla Mauzo (Mwezi)</div>
+                            <div class="stat-value">${fmt(s.total_month_sales)} TSh</div>
+                        </div>
+                    </div>
+                `;
+
                 if (!data.agents || data.agents.length === 0) {
                     document.getElementById('capitalReportTable').innerHTML = '<p style="text-align:center;color:#999;">Hakuna agents active.</p>';
                     return;
                 }
-                let html = `<div style="overflow-x:auto;"><table>
-                    <thead><tr><th>#</th><th>Agent</th><th>Capital Mwanzo</th><th>Capital Sasa</th><th>Faida</th><th>Mauzo (Mwezi)</th><th>Siku</th><th>Margin %</th></tr></thead>
-                    <tbody>`;
+
+                let html = `
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Agent</th>
+                                    <th>Capital Mwanzo</th>
+                                    <th>Capital Sasa</th>
+                                    <th>Faida</th>
+                                    <th>Mauzo (Mwezi)</th>
+                                    <th>Siku</th>
+                                    <th>Margin %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
                 data.agents.forEach((a, i) => {
                     const profitColor = a.total_profit >= 0 ? '#2e7d32' : '#d32f2f';
                     const marginColor = a.profit_margin >= 0 ? '#2e7d32' : '#d32f2f';
                     html += `<tr>
-                        <td>${i + 1}</td><td><strong>${escapeHtml(a.staff_name)}</strong></td>
-                        <td>${fmt(a.initial_capital)} TSh</td><td>${fmt(a.current_capital)} TSh</td>
+                        <td>${i + 1}</td>
+                        <td><strong>${escapeHtml(a.staff_name)}</strong></td>
+                        <td>${fmt(a.initial_capital)} TSh</td>
+                        <td>${fmt(a.current_capital)} TSh</td>
                         <td style="color:${profitColor}; font-weight:bold;">${fmt(a.total_profit)} TSh</td>
-                        <td>${fmt(a.month_total)} TSh</td><td>${a.days_worked}</td>
+                        <td>${fmt(a.month_total)} TSh</td>
+                        <td>${a.days_worked}</td>
                         <td style="color:${marginColor}; font-weight:bold;">${a.profit_margin.toFixed(1)}%</td>
                     </tr>`;
                 });
                 html += '</tbody></table></div>';
                 document.getElementById('capitalReportTable').innerHTML = html;
+
             } catch (e) {
                 document.getElementById('capitalReportTable').innerHTML = `<p style="color:red;">❌ Error: ${e.message}</p>`;
             }
         }
 
+        // =========================================================
         // AUDIT LOG
+        // =========================================================
         async function loadAuditLog() {
             try {
                 const actionFilter = document.getElementById('auditActionFilter').value;
@@ -979,15 +1308,31 @@
                 }
                 const payload = await res.json();
                 const logs = payload.data || payload;
+
                 if (!logs || logs.length === 0) {
                     document.getElementById('auditLogTable').innerHTML = '<p style="text-align:center;color:#999;">Hakuna matukio.</p>';
                     return;
                 }
-                let html = `<div style="overflow-x:auto;"><table id="auditTable">
-                    <thead><tr><th>#</th><th>Tarehe</th><th>User ID</th><th>Action</th><th>Details</th><th>IP Address</th></tr></thead>
-                    <tbody>`;
+
+                let html = `
+                    <div style="overflow-x:auto;">
+                        <table id="auditTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Tarehe</th>
+                                    <th>User ID</th>
+                                    <th>Action</th>
+                                    <th>Details</th>
+                                    <th>IP Address</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
                 logs.forEach((log, i) => {
-                    const actionColor = log.action.includes('delete') ? '#d32f2f' : log.action.includes('login_failed') ? '#ff9800' : log.action.includes('login') ? '#2e7d32' : '#1a237e';
+                    const actionColor = log.action.includes('delete') ? '#d32f2f' : 
+                                       log.action.includes('login_failed') ? '#ff9800' : 
+                                       log.action.includes('login') ? '#2e7d32' : '#1a237e';
                     html += `<tr>
                         <td>${i + 1}</td>
                         <td style="font-size:11px;">${escapeHtml(log.created_at)}</td>
@@ -1004,7 +1349,9 @@
             }
         }
 
+        // =========================================================
         // DELETE FUNCTIONS
+        // =========================================================
         async function deleteSingleAgentData(dataId) {
             const ok = await showConfirm('Futa data hii?', 'Haiwezi kurekebishwa!', 'Futa', 'Ghairi', true);
             if (!ok) return;
@@ -1053,7 +1400,9 @@
             } catch (e) { showToast('❌ ' + e.message, 'error'); }
         }
 
+        // =========================================================
         // INVOICE
+        // =========================================================
         async function sendInvoice(staffId, staffName) {
             const ok = await showConfirm(`Tuma invoice kwa ${staffName}?`, 'PDF itatumwa kwa email ya agent.', 'Tuma', 'Ghairi');
             if (!ok) return;
@@ -1084,7 +1433,9 @@
                 a.click();
                 window.URL.revokeObjectURL(url);
                 showToast('✅ PDF downloaded!', 'success');
-            } catch (e) { showToast('❌ Error: ' + e.message, 'error'); }
+            } catch (e) {
+                showToast('❌ Error: ' + e.message, 'error');
+            }
         }
 
         async function sendInvoiceToAll(ev) {
@@ -1100,10 +1451,14 @@
                 if (res.ok) showToast('✅ ' + data.message, 'success');
                 else showToast('❌ ' + (data.detail || 'Failed'), 'error');
             } catch (e) { showToast('❌ ' + e.message, 'error'); }
-            finally { if (btn) { btn.disabled = false; btn.textContent = original; } }
+            finally {
+                if (btn) { btn.disabled = false; btn.textContent = original; }
+            }
         }
 
-        // ENTER KEY
+        // =========================================================
+        // ENTER KEY SUPPORT
+        // =========================================================
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 const input = document.getElementById('activateEmail');
@@ -1111,8 +1466,11 @@
             }
         });
 
+        // =========================================================
         // INIT + AUTO REFRESH
+        // =========================================================
         showPage('dashboard');
+
         const refreshInterval = setInterval(() => {
             if (document.getElementById('page-dashboard').style.display !== 'none') loadDashboardData();
             if (document.getElementById('page-users').style.display !== 'none') loadUsers();
